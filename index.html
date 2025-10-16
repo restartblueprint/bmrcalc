@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMR & TDEE Calculator</title>
+<style>
+  body {font-family: system-ui, sans-serif; margin:0; padding:2rem; background:#f9fafb; color:#111827;}
+  h1 {text-align:center; margin-bottom:0.5rem;}
+  p {text-align:center; margin-top:0; margin-bottom:1.5rem; color:#6b7280;}
+  .calc {max-width:760px; margin:0 auto; background:#fff; padding:20px; border-radius:12px; box-shadow:0 6px 20px rgba(16,24,40,0.06);}
+  label {display:block; margin-top:12px; color:#6b7280; font-size:14px;}
+  input, select {width:100%; padding:8px 10px; margin-top:4px; border-radius:8px; border:1px solid #e6e9ee; font-size:14px;}
+  .row {display:flex; gap:12px; flex-wrap:wrap;}
+  .half {flex:1 1 140px; min-width:140px;}
+  .btn {margin-top:12px; padding:10px 14px; border-radius:10px; border:0; background:#111827; color:#fff; font-weight:600; cursor:pointer; width:100%;}
+  .results {margin-top:16px; padding:12px; border-radius:10px; background:#f3f4f6;}
+  .result-row {display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #e5e7eb;}
+  .result-row:last-child {border-bottom:0;}
+  .warning {font-size:13px; color:#b45309; background:#fff7ed; padding:10px; border-radius:8px; margin-top:12px;}
+</style>
+</head>
+<body>
+
+<div class="calc">
+  <h1>BMR & TDEE Calculator</h1>
+  <p>Find your daily calorie needs and ideal deficit for healthy, sustainable weight loss.</p>
+
+  <label>Sex</label>
+  <select id="sex">
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+  </select>
+
+  <div class="row">
+    <div class="half">
+      <label>Age (years)</label>
+      <input type="number" id="age" min="10" max="120" value="30">
+    </div>
+    <div class="half">
+      <label>Height (cm)</label>
+      <input type="number" id="height" min="50" max="250" value="175">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="half">
+      <label>Weight (kg)</label>
+      <input type="number" id="weight" min="30" max="300" value="75">
+    </div>
+    <div class="half">
+      <label>Activity Level</label>
+      <select id="activity">
+        <option value="1.2">Sedentary (little/no exercise)</option>
+        <option value="1.375">Lightly active (1-3 days/week)</option>
+        <option value="1.55" selected>Moderately active (3-5 days/week)</option>
+        <option value="1.725">Very active (6-7 days/week)</option>
+        <option value="1.9">Extra active (physical job / twice daily training)</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn" id="calcBtn">Calculate</button>
+
+  <div class="results" id="results" hidden>
+    <div class="result-row"><div>BMR</div><div id="bmrVal">—</div></div>
+    <div class="result-row"><div>Maintenance / TDEE</div><div id="tdeeVal">—</div></div>
+    <div class="result-row"><div>Maintenance Calories</div><div id="targetMaintenance">—</div></div>
+    <div class="result-row"><div>Lose 0.5 lb/week (~250 kcal/day)</div><div id="targetHalf">—</div></div>
+    <div class="result-row"><div>Lose 1 lb/week (~500 kcal/day)</div><div id="targetOne">—</div></div>
+    <div class="result-row"><div>Lose 1.5 lb/week (~750 kcal/day)</div><div id="targetOneHalf">—</div></div>
+    <div class="result-row"><div>Lose 2 lb/week (~1000 kcal/day) — max recommended</div><div id="targetTwo">—</div></div>
+    <div class="result-row"><div>Protein target (1.6 g/kg)</div><div id="protMin">—</div></div>
+    <div class="result-row"><div>Protein target (2.2 g/kg)</div><div id="protHigh">—</div></div>
+    <div class="warning" id="floorWarn" hidden></div>
+  </div>
+</div>
+
+<script>
+function toNumber(v){return parseFloat(v)||0}
+function round(n){return Math.round(n)}
+document.getElementById('calcBtn').addEventListener('click', function(){
+  const sex=document.getElementById('sex').value
+  const age=toNumber(document.getElementById('age').value)
+  const height=toNumber(document.getElementById('height').value)
+  const weight=toNumber(document.getElementById('weight').value)
+  const activity=toNumber(document.getElementById('activity').value)
+
+  let bmr=(10*weight)+(6.25*height)-(5*age)+(sex==='male'?5:-161)
+  let tdee=bmr*activity
+
+  const deficit={half:250, one:500, oneHalf:750, two:1000}
+  const targetMaintenance=round(tdee)
+  const targetHalf=round(tdee-deficit.half)
+  const targetOne=round(tdee-deficit.one)
+  const targetOneHalf=round(tdee-deficit.oneHalf)
+  const targetTwo=round(tdee-deficit.two)
+
+  const protMin=round(weight*1.6)
+  const protHigh=round(weight*2.2)
+
+  document.getElementById('results').hidden=false
+  document.getElementById('bmrVal').textContent=round(bmr)+' kcal/day'
+  document.getElementById('tdeeVal').textContent=round(tdee)+' kcal/day'
+  document.getElementById('targetMaintenance').textContent=targetMaintenance+' kcal/day'
+  document.getElementById('targetHalf').textContent=targetHalf+' kcal/day'
+  document.getElementById('targetOne').textContent=targetOne+' kcal/day'
+  document.getElementById('targetOneHalf').textContent=targetOneHalf+' kcal/day'
+  document.getElementById('targetTwo').textContent=targetTwo+' kcal/day'
+  document.getElementById('protMin').textContent=protMin+' g/day'
+  document.getElementById('protHigh').textContent=protHigh+' g/day'
+
+  const minFemale=1200, minMale=1500
+  const minFloor=sex==='male'?minMale:minFemale
+  const belowFloor=[targetHalf,targetOne,targetOneHalf,targetTwo].filter(x=>x<minFloor)
+  if(belowFloor.length>0){
+    const warn=`Warning: some recommended calorie targets fall below typical minimum of ${minFloor} kcal/day. Very low calories increase risk of muscle loss and make sustainability harder.`
+    const el=document.getElementById('floorWarn'); el.textContent=warn; el.hidden=false
+  } else {document.getElementById('floorWarn').hidden=true}
+})
+</script>
+
+</body>
+</html>
